@@ -32,9 +32,13 @@ npm run preview
 
 The GitHub Pages workflow uses `build:demo` automatically. `.env.demo` explicitly enables local demo login and mock data in the built app. Repository subpaths are handled by Vite's GitHub repository base. Demo mode cannot connect to the live API. Use `npm run test:demo` to verify the compiled demo under a GitHub Pages-style path.
 
+Before the first GitHub Pages deployment, open the repository's **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**. Then rerun the failed deployment from the **Actions** tab. A `Get Pages site failed` / `Not Found` error from `actions/configure-pages` usually means this repository setup has not been completed. A repository administrator or maintainer must configure it; the workflow's deployment permissions do not replace this initial setup.
+
 Run `npm run typecheck` to check types independently.
 
 ## Included
+
+Hidden theme preview: press **Ctrl+Alt+D** outside a text field to toggle the dark teal theme. The choice is saved in this browser and also applies to login and filter popovers. Press the shortcut again to return to light mode; light remains the default.
 
 - Collapsible left navigation with an icon rail, an independently expandable Asset catalogue submenu, remembered preferences, and a full-width mobile drawer.
 - Slate-teal sidebar with amber selection accents; a fixed header and slim footer around an independently scrolling content pane.

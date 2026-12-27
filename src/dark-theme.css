@@ -1,0 +1,295 @@
+/* Hidden preview theme: Ctrl+Alt+D. Applied at the document root so portals inherit it. */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  color: #c3d5df;
+  background: #0e202a;
+  --ink: #dfebf1;
+  --teal: #87becf;
+  --muted: #95acb9;
+  --line: #2d4653;
+  --accent: #85bed5;
+  --scrollbar-thumb: #3b5969;
+  --scrollbar-thumb-hover: #648798;
+}
+html[data-theme='dark'] .data-table {
+  --table-border: #365260;
+}
+html[data-theme='dark'] .data-table .table-footer {
+  border-top-color: var(--table-border);
+}
+html[data-theme='dark'] :is(.main-shell, .content, .login-page, .login-form-area, .app-status) {
+  background: #0e202a;
+  color: #c3d5df;
+}
+html[data-theme='dark'] :is(.topbar, .app-footer) {
+  background: #132b36;
+  border-color: #2d4653;
+  color: #9bb3bf;
+}
+html[data-theme='dark']
+  :is(
+    .panel,
+    .stat-card,
+    .category-card,
+    .release-card,
+    .login-card,
+    .search-results,
+    .account-menu,
+    .filter-menu,
+    .column-filter-menu,
+    .data-table,
+    .table-panel
+  ) {
+  background: #162e3a;
+  border-color: #2d4653;
+  color: #c3d5df;
+  box-shadow: 0 8px 24px #030e1420;
+}
+html[data-theme='dark']
+  :is(
+    h1,
+    h2,
+    h3,
+    .stat-card > strong,
+    .mini-stat-grid strong,
+    .run-metrics strong,
+    .fields dd,
+    .table-strong,
+    .asset-cell strong,
+    .agent-name strong,
+    .cost-legend strong,
+    .donut strong,
+    .topbar-page-title h1,
+    .account-name,
+    .category-card > strong,
+    .document-list strong
+  ) {
+  color: #dfebf1;
+}
+html[data-theme='dark']
+  :is(
+    p,
+    small,
+    dt,
+    .eyebrow,
+    .stat-label,
+    .page-heading p,
+    .panel-heading p,
+    .owner-cell,
+    .table-footer,
+    .table-result-summary,
+    .cell-small,
+    .muted-text,
+    .chart-legend,
+    .y-axis,
+    .bar-column > small,
+    .fields dt,
+    .release-card-meta,
+    .stat-bottom,
+    .timeline-row > strong,
+    .filter-options label
+  ) {
+  color: #9eb6c3;
+}
+html[data-theme='dark'] :is(th, .table-column-header, .column-header) {
+  background: #1d3846;
+  color: #b7d0dd;
+  border-color: #2d4653;
+}
+html[data-theme='dark']
+  :is(
+    td,
+    .fields > div,
+    .table-footer,
+    .panel-heading,
+    .tabs,
+    .chart-summary,
+    .cost-legend > div,
+    .document-list button,
+    .agent-overview-row,
+    .guardrail-list > div,
+    .run-metrics > div,
+    .release-card-meta,
+    .grid-lines i
+  ) {
+  border-color: #2b4350;
+}
+html[data-theme='dark']
+  :is(
+    .button,
+    .select-button,
+    .filter-select,
+    .version,
+    .filter-menu-input,
+    .login-form-area input,
+    .search-input,
+    .local-credentials,
+    .info-card,
+    .mini-stat-grid > div,
+    .document-content blockquote
+  ) {
+  background: #1c3745;
+  border-color: #385463;
+  color: #c3d5df;
+}
+html[data-theme='dark'] :is(input, select, option, textarea) {
+  color: #d7e6ed;
+}
+html[data-theme='dark'] :is(select, option) {
+  background-color: #1c3745;
+}
+html[data-theme='dark'] input::placeholder {
+  color: #8ba5b4;
+}
+html[data-theme='dark']
+  :is(
+    .asset-icon,
+    .small-asset-icon,
+    .stat-icon,
+    .mini-stat-icon,
+    .avatar-small,
+    .mini-avatar,
+    .type-pill
+  ) {
+  background: #244454;
+  color: #a1ccdc;
+}
+html[data-theme='dark'] :is(.overview-banner, .preview-note, .release-summary) {
+  background: #193a43;
+  border-color: #31545c;
+  color: #b7d7dd;
+}
+html[data-theme='dark']
+  :is(
+    .overview-banner strong,
+    .overview-banner div > span,
+    .preview-note strong,
+    .preview-note p,
+    .info-card p,
+    .info-card h3,
+    .release-summary small
+  ) {
+  color: #b7d7dd;
+}
+html[data-theme='dark']
+  :is(
+    .text-link,
+    .back-link,
+    .agent-release strong,
+    .tabs button.active,
+    .overview-banner > a,
+    .row-arrow,
+    .clear-table-filters
+  ) {
+  color: #8dc7dc;
+}
+html[data-theme='dark'] .tabs button {
+  color: #a4bcc8;
+}
+html[data-theme='dark'] .tabs button.active {
+  color: #a5d6e6;
+  border-color: #73b5cc;
+}
+html[data-theme='dark']
+  :is(
+    .button:hover,
+    .category-card:hover,
+    .release-card:hover,
+    tbody tr:hover,
+    .search-results a:hover,
+    .document-list button:hover,
+    .agent-overview-row:hover,
+    .filter-options label:hover,
+    .icon-button:hover,
+    .account-menu button:hover
+  ) {
+  background: #244351;
+}
+html[data-theme='dark'] :is(.badge.success, .stat-trend, .guardrail-icon) {
+  background: #1b403b;
+  color: #8bd2b4;
+}
+html[data-theme='dark'] .badge.danger {
+  background: #482d35;
+  color: #f1a9ad;
+}
+html[data-theme='dark'] :is(.badge.neutral, .badge) {
+  background: #293e4c;
+  color: #b4cad7;
+}
+html[data-theme='dark'] .badge.success {
+  background: #1b403b;
+  color: #8bd2b4;
+}
+html[data-theme='dark'] .badge.danger {
+  background: #482d35;
+  color: #f1a9ad;
+}
+html[data-theme='dark'] .preview-flag {
+  background: #3b3428;
+  border-color: #69583a;
+  color: #e7c28c;
+}
+html[data-theme='dark'] :is(.timing-track, .budget-track) {
+  background: #284352;
+}
+html[data-theme='dark'] .donut > div {
+  background: #162e3a;
+}
+html[data-theme='dark'] .code-block {
+  background: #0b1d27;
+  border-color: #2d4653;
+  color: #bfdae3;
+}
+html[data-theme='dark'] .content-background .geometric-accent {
+  color: #72aec1;
+  opacity: 0.02;
+}
+html[data-theme='dark'] .topbar-decoration .geometric-accent {
+  color: #85bacb;
+  opacity: 0.012;
+}
+html[data-theme='dark'] .login-story {
+  background: linear-gradient(145deg, #173540, #0e2632);
+}
+html[data-theme='dark'] .login-submit {
+  background: #327c97;
+  color: #fff;
+}
+html[data-theme='dark'] ::selection {
+  background: #356075;
+  color: #f3e0bc;
+}
+html[data-theme='dark'] .topbar-decoration {
+  background: linear-gradient(100deg, #132b36 20%, #193541 58%, #132b36 92%);
+}
+html[data-theme='dark'] .content {
+  background: transparent;
+}
+html[data-theme='dark']
+  :is(
+    .column-sort,
+    .column-filter,
+    .category-card > span:not(.asset-icon),
+    td,
+    .filter-menu-heading,
+    .login-card label
+  ) {
+  color: #adc7d5;
+}
+html[data-theme='dark']
+  :is(
+    .column-filter:hover,
+    .column-filter[aria-expanded='true'],
+    .column-filter.is-filtered,
+    .filter-options label:has(input:checked),
+    .topbar-right .global-search.is-open
+  ) {
+  background: #284b5c;
+  color: #c5e6f2;
+}
+html[data-theme='dark'] .login-error {
+  background: #482d35;
+  border-color: #78505a;
+  color: #f1b4b8;
+}

@@ -212,9 +212,6 @@ export default function App() {
             onClick={() => setCollapsed((value) => !value)}
           >
             <Icon name={collapsed ? 'panel-expand' : 'panel-collapse'} size={18} />
-            <span className="sidebar-control-label">
-              {collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            </span>
           </button>
         </div>
       </aside>
