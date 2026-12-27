@@ -25,8 +25,8 @@ export function SignIn() {
             <Icon name="shield" size={28} />
           </span>
           <span>
-            <strong>PRAESIDIUM</strong>
-            <small>AI CONTROL PLANE</small>
+            <strong>CONTROL PLANE</strong>
+            <small>AI GOVERNANCE</small>
           </span>
         </a>
         <div>
@@ -48,18 +48,26 @@ export function SignIn() {
             </span>
           </div>
         </div>
-        <small>© 2026 Praesidium. All rights reserved.</small>
+        <small>© 2026 All rights reserved.</small>
       </section>
       <section className="login-form-area">
         <div className="login-card">
           <span className="asset-icon">
             <Icon name="shield" size={25} />
           </span>
-          <div className="eyebrow">{local ? 'DEVELOPMENT WORKSPACE' : 'YOUR SECURE WORKSPACE'}</div>
+          <div className="eyebrow">
+            {config.demoMode
+              ? 'DEMO WORKSPACE'
+              : local
+                ? 'DEVELOPMENT WORKSPACE'
+                : 'YOUR SECURE WORKSPACE'}
+          </div>
           <h2>Welcome back.</h2>
           <p>
             {local
-              ? 'Sign in locally to explore the control plane.'
+              ? config.demoMode
+                ? 'Explore the control plane with a sample workspace.'
+                : 'Sign in locally to explore the control plane.'
               : 'Use your organisation’s Microsoft account to continue.'}
           </p>
           <form onSubmit={submit}>
@@ -92,21 +100,29 @@ export function SignIn() {
               </div>
             )}
             <button className="login-submit" disabled={busy} type="submit">
-              {busy ? 'Signing in…' : local ? 'Sign in locally' : 'Continue with Microsoft'}
+              {busy
+                ? 'Signing in…'
+                : config.demoMode
+                  ? 'Sign in to demo'
+                  : local
+                    ? 'Sign in locally'
+                    : 'Continue with Microsoft'}
               <Icon name="arrow" size={18} />
             </button>
           </form>
           {local ? (
             <div className="local-credentials">
-              <strong>Local development account</strong>
+              <strong>{config.demoMode ? 'Demo account' : 'Local development account'}</strong>
               <span>
-                Email: <code>developer@praesidium.local</code>
+                Email: <code>developer@controlplane.local</code>
               </span>
               <span>
                 Password: <code>local-dev</code>
               </span>
               <small>
-                Demo credentials for local use. This login is disabled in production builds.
+                {config.demoMode
+                  ? 'Sample data only. No live workspace is connected.'
+                  : 'Demo credentials for development and sample-data previews.'}
               </small>
             </div>
           ) : (

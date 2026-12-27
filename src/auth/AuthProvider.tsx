@@ -11,7 +11,7 @@ const LOCAL_SESSION = 'pacp.dev.session.v1'
 const localUser: User = {
   id: 'local-developer',
   name: 'Local Developer',
-  email: 'developer@praesidium.local',
+  email: 'developer@controlplane.local',
   roles: ['Developer'],
 }
 export class SignInRequiredError extends Error {
@@ -44,7 +44,8 @@ export function AuthProvider({ config, children }: { config: AppConfig; children
     const restore = async () => {
       try {
         if (config.authMode === 'local') {
-          if (!import.meta.env.DEV) throw new Error('Local login is disabled in production.')
+          if (!config.localLoginAllowed || config.dataMode !== 'mock')
+            throw new Error('Local login requires development or an explicit mock-data demo build.')
           if (sessionStorage.getItem(LOCAL_SESSION) === 'developer' && active) setUser(localUser)
         } else {
           const { initializeEntra, accountUser } = await import('./entra')
@@ -71,7 +72,8 @@ export function AuthProvider({ config, children }: { config: AppConfig; children
       setError(null)
       try {
         if (config.authMode === 'local') {
-          if (!import.meta.env.DEV) throw new Error('Local login is disabled in production.')
+          if (!config.localLoginAllowed || config.dataMode !== 'mock')
+            throw new Error('Local login requires development or an explicit mock-data demo build.')
           if (email?.trim().toLowerCase() !== localUser.email || password !== 'local-dev') {
             setError('Use the development credentials shown below.')
             return

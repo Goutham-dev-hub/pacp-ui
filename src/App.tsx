@@ -3,8 +3,9 @@ import { categories } from './data'
 import { useWorkspace } from './services/WorkspaceProvider'
 import { useAuth } from './auth/AuthProvider'
 import { Icon } from './components'
+import { GeometricAccent } from './GeometricAccent'
 import { Overview, Catalogue, AssetDetail, Releases, Runs, Evaluation } from './pages'
-import { icons as categoryIcons } from './view'
+import { icons as categoryIcons, HeadingOutletContext } from './view'
 
 const navigation = [
   { name: 'Overview', icon: 'grid', path: 'overview' },
@@ -46,6 +47,8 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false)
   const accountRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
+  const scrollRef = useRef<HTMLElement>(null)
+  const [headingOutlet, setHeadingOutlet] = useState<HTMLDivElement | null>(null)
   useEffect(() => {
     if (searchOpen) searchRef.current?.focus()
   }, [searchOpen])
@@ -83,13 +86,12 @@ export default function App() {
     const update = () => {
       setRoute(routeFromHash())
       setMobile(false)
-      window.scrollTo(0, 0)
+      scrollRef.current?.scrollTo({ top: 0 })
     }
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
   }, [])
   const category = categories.find((c) => c.toLowerCase() === route.page)
-  const title = category || navigation.find((n) => n.path === route.page)?.name || 'Overview'
   const results = query.trim()
     ? assets
         .filter((a) => `${a.name} ${a.id}`.toLowerCase().includes(query.toLowerCase()))
@@ -115,19 +117,22 @@ export default function App() {
         />
       )}
       <aside id="workspace-sidebar" className={`sidebar ${mobile ? 'is-open' : ''}`}>
+        <div className="sidebar-decoration" aria-hidden="true">
+          <GeometricAccent />
+        </div>
         <div className="sidebar-header">
           <a
             className="brand"
             href="#/overview"
-            aria-label="Praesidium overview"
-            title="Praesidium overview"
+            aria-label="AI Control Plane overview"
+            title="Overview"
           >
             <span className="brand-mark">
               <Icon name="shield" size={26} />
             </span>
             <span className="brand-label">
-              <strong>PRAESIDIUM</strong>
-              <small>AI CONTROL PLANE</small>
+              <strong>CONTROL PLANE</strong>
+              <small>AI GOVERNANCE</small>
             </span>
           </a>
           <button
@@ -138,13 +143,12 @@ export default function App() {
             <Icon name="close" size={18} />
           </button>
         </div>
-        <div className="nav-label">NAVIGATION</div>
         <nav aria-label="Main navigation">
           {navigation.map((n, i) => (
             <div key={n.path}>
               <div className={i === 1 ? 'nav-group' : undefined}>
                 <a
-                  className={`nav-item ${route.page === n.path || (i === 1 && category) ? 'active' : ''}`}
+                  className={`nav-item ${route.page === n.path ? 'active' : i === 1 && category ? 'section-active' : ''}`}
                   href={`#/${n.path}`}
                   aria-label={n.name}
                   title={n.name}
@@ -198,19 +202,30 @@ export default function App() {
             </div>
           ))}
         </nav>
+        <div className="sidebar-controls">
+          <button
+            className="sidebar-view-toggle"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            aria-controls="workspace-sidebar"
+            onClick={() => setCollapsed((value) => !value)}
+          >
+            <Icon name={collapsed ? 'panel-expand' : 'panel-collapse'} size={18} />
+            <span className="sidebar-control-label">
+              {collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            </span>
+          </button>
+        </div>
       </aside>
-      <button
-        className="sidebar-edge-toggle"
-        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        aria-expanded={!collapsed}
-        aria-controls="workspace-sidebar"
-        onClick={() => setCollapsed((value) => !value)}
-      >
-        <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} size={18} />
-      </button>
       <div className="main-shell">
+        <div className="content-background" aria-hidden="true">
+          <GeometricAccent />
+        </div>
         <header className="topbar">
+          <div className="topbar-decoration" aria-hidden="true">
+            <GeometricAccent />
+          </div>
           <div className="topbar-left">
             <button
               className="icon-button mobile-toggle"
@@ -221,16 +236,7 @@ export default function App() {
             >
               <Icon name="menu" />
             </button>
-            <span className="breadcrumb">
-              <span className="breadcrumb-root">Workspace</span>{' '}
-              <span className="breadcrumb-root">/</span> <strong>{title}</strong>
-              {route.id && (
-                <>
-                  <span className="breadcrumb-detail">/</span>
-                  <span className="breadcrumb-detail">Details</span>
-                </>
-              )}
-            </span>
+            <div className="topbar-page-title" ref={setHeadingOutlet} />
           </div>
           <div className="topbar-right">
             <button
@@ -320,43 +326,53 @@ export default function App() {
             </div>
           </div>
         </header>
-        <main id="main" className={`content ${route.id ? 'content-detail' : ''}`} tabIndex={-1}>
-          {authError && (
-            <div className="preview-note" role="alert">
-              {authError}
+        <HeadingOutletContext.Provider value={headingOutlet}>
+          <main
+            id="main"
+            className="content-scroll"
+            ref={scrollRef}
+            tabIndex={-1}
+            aria-labelledby="app-page-title"
+          >
+            <div className={`content ${route.id ? 'content-detail' : ''}`}>
+              {authError && (
+                <div className="preview-note" role="alert">
+                  {authError}
+                </div>
+              )}
+              {category ? (
+                route.id ? (
+                  <AssetDetail
+                    key={route.id}
+                    asset={assets.find((a) => a.id === route.id)}
+                    category={category}
+                  />
+                ) : (
+                  <Catalogue key={category} category={category} />
+                )
+              ) : route.page === 'catalogue' ? (
+                <Catalogue />
+              ) : route.page === 'releases' ? (
+                <Releases key={route.id || 'list'} id={route.id} />
+              ) : route.page === 'runs' ? (
+                <Runs key={route.id || 'list'} id={route.id} />
+              ) : route.page === 'evaluation' ? (
+                <Evaluation />
+              ) : (
+                <Overview />
+              )}
             </div>
-          )}
-          {category ? (
-            route.id ? (
-              <AssetDetail
-                key={route.id}
-                asset={assets.find((a) => a.id === route.id)}
-                category={category}
-              />
-            ) : (
-              <Catalogue key={category} category={category} />
-            )
-          ) : route.page === 'catalogue' ? (
-            <Catalogue />
-          ) : route.page === 'releases' ? (
-            <Releases key={route.id || 'list'} id={route.id} />
-          ) : route.page === 'runs' ? (
-            <Runs key={route.id || 'list'} id={route.id} />
-          ) : route.page === 'evaluation' ? (
-            <Evaluation />
-          ) : (
-            <Overview />
-          )}
-          <footer>
-            <span>© 2026 Praesidium. All rights reserved.</span>
-            <span>
-              <i />
-              {config.dataMode === 'mock'
-                ? 'Demonstration workspace · Sample data'
-                : `${workspaceName} · Connected API`}
-            </span>
-          </footer>
-        </main>
+          </main>
+        </HeadingOutletContext.Provider>
+        <footer className="app-footer">
+          <span>© 2026 All rights reserved.</span>
+          <span>
+            <i />
+            {config.dataMode === 'mock'
+              ? 'Demonstration workspace · Sample data'
+              : `${workspaceName} · Connected API`}
+          </span>
+        </footer>
       </div>
     </div>
   )

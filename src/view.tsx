@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import type { Category } from './data'
 
 export const icons: Record<Category, string> = {
@@ -8,8 +9,9 @@ export const icons: Record<Category, string> = {
   Tools: 'tool',
   Knowledge: 'book',
 }
+export const HeadingOutletContext = createContext<HTMLElement | null | undefined>(undefined)
 export function Heading({
-  eyebrow = 'PRAESIDIUM INTELLIGENCE',
+  eyebrow = 'AI INTELLIGENCE',
   title,
   description,
   children,
@@ -19,15 +21,26 @@ export function Heading({
   description: string
   children?: ReactNode
 }) {
+  const outlet = useContext(HeadingOutletContext)
+  const heading = (
+    <>
+      <div className="eyebrow">{eyebrow}</div>
+      <h1 id={outlet !== undefined ? 'app-page-title' : undefined} title={title}>
+        {title}
+      </h1>
+    </>
+  )
   return (
-    <div className="page-heading">
-      <div>
-        <div className="eyebrow">{eyebrow}</div>
-        <h1>{title}</h1>
-        <p>{description}</p>
+    <>
+      {outlet && createPortal(heading, outlet)}
+      <div className="page-heading">
+        <div>
+          {outlet === undefined && heading}
+          <p>{description}</p>
+        </div>
+        <div className="heading-actions">{children}</div>
       </div>
-      <div className="heading-actions">{children}</div>
-    </div>
+    </>
   )
 }
 export function Tabs({

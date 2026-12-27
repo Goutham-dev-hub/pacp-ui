@@ -2,53 +2,17 @@
 import type { Release } from './data'
 import { useWorkspace } from './services/WorkspaceProvider'
 import { Badge, Empty, Fields, Icon, Panel, downloadFile } from './components'
-import { Heading, Tabs, icons } from './view'
+import { Heading, Tabs } from './view'
+import {
+  ReleaseHistoryTable,
+  ManifestTable,
+  RunsTable,
+  ResultsTable,
+} from './table/workspace-tables'
 
 export function ReleaseTable({ items }: { items?: Release[] }) {
   const { releases } = useWorkspace()
-  const rows = items || releases
-  return (
-    <Panel title="Release history" subtitle="A traceable record of every published change">
-      <div className="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Release</th>
-              <th>Status</th>
-              <th>Published</th>
-              <th>Published by</th>
-              <th>What changed</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <td>
-                  <a className="text-link" href={`#/releases/${r.id}`}>
-                    {r.id}
-                  </a>
-                  <small className="cell-small">{r.agent}</small>
-                </td>
-                <td>
-                  <Badge>{r.status}</Badge>
-                </td>
-                <td className="nowrap">{r.date}</td>
-                <td>{r.publishedBy}</td>
-                <td>{r.change}</td>
-                <td>
-                  <a className="row-arrow" href={`#/releases/${r.id}`} aria-label={`View ${r.id}`}>
-                    <Icon name="arrow" size={16} />
-                  </a>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {!rows.length && <Empty title="No releases" message="No release history is available yet." />}
-    </Panel>
-  )
+  return <ReleaseHistoryTable rows={items || releases} />
 }
 export function Releases({ id }: { id?: string }) {
   const { assets, releases } = useWorkspace()
@@ -110,58 +74,7 @@ export function Releases({ id }: { id?: string }) {
         {tab === 'History' ? (
           <ReleaseTable items={releases.filter((r) => r.agent === release.agent)} />
         ) : (
-          <Panel title="Pinned components" subtitle="Asset versions pinned in this release">
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Component</th>
-                    <th>Type</th>
-                    <th>Pinned version</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {release.components.map((c) => {
-                    const asset = assets.find((a) => a.id === c.assetId)
-                    return (
-                      <tr key={c.id}>
-                        <td>
-                          {asset ? (
-                            <a
-                              className="asset-cell"
-                              href={`#/${asset.category.toLowerCase()}/${asset.id}`}
-                            >
-                              <span className="small-asset-icon">
-                                <Icon name={icons[asset.category]} size={18} />
-                              </span>
-                              <strong>{c.name}</strong>
-                            </a>
-                          ) : (
-                            <span className="asset-cell">
-                              <span className="small-asset-icon">
-                                <Icon name="box" size={18} />
-                              </span>
-                              <strong>{c.name}</strong>
-                            </span>
-                          )}
-                        </td>
-                        <td>
-                          <span className="type-pill">{c.type}</span>
-                        </td>
-                        <td>
-                          <span className="version">{c.version}</span>
-                        </td>
-                        <td>
-                          <Badge>Version pinned</Badge>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </Panel>
+          <ManifestTable rows={release.components} />
         )}
       </>
     )
@@ -206,30 +119,8 @@ export function Releases({ id }: { id?: string }) {
 }
 export function Runs({ id }: { id?: string }) {
   const { runs, assets } = useWorkspace()
-  const [query, setQuery] = useState('')
-  const [useCase, setUseCase] = useState('all')
-  const [status, setStatus] = useState('all')
-  const [page, setPage] = useState(0)
   const [tab, setTab] = useState('Overview')
-  const filtered = runs.filter(
-    (r) =>
-      (useCase === 'all' || r.useCase === useCase) &&
-      (status === 'all' || r.status === status) &&
-      `${r.id} ${r.organisation} ${r.assessment}`.toLowerCase().includes(query.toLowerCase()),
-  )
   const run = runs.find((r) => r.id === id)
-  const exportRuns = () =>
-    downloadFile(
-      'agent-runs.csv',
-      'Run,Date,Use case,Organisation,Assessment,Status\n' +
-        filtered
-          .map((r) =>
-            [r.id, r.date, r.useCase, r.organisation, r.assessment, r.status]
-              .map((v) => `"${v.replaceAll('"', '""')}"`)
-              .join(','),
-          )
-          .join('\n'),
-    )
   if (id && !run)
     return (
       <>
@@ -385,40 +276,7 @@ export function Runs({ id }: { id?: string }) {
             {!run.guardrails.length && <Empty title="No checks available" />}
           </Panel>
         ) : (
-          <Panel
-            title="Component results"
-            subtitle="Evidence-based recommendations and stored outcomes"
-          >
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Component</th>
-                    <th>Evidence document</th>
-                    <th>AI recommendation</th>
-                    <th>Confidence</th>
-                    <th>Result</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {run.results.map((result, i) => (
-                    <tr key={`${result.component}-${i}`}>
-                      <td>
-                        <span className="version">{result.component}</span>
-                      </td>
-                      <td>{result.document}</td>
-                      <td>
-                        <Badge>{result.recommendation}</Badge>
-                      </td>
-                      <td>{Math.round(result.confidence * 100)}%</td>
-                      <td>{result.result}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {!run.results.length && <Empty title="No component results" />}
-          </Panel>
+          <ResultsTable rows={run.results} />
         )}
       </>
     )
@@ -436,12 +294,7 @@ export function Runs({ id }: { id?: string }) {
         eyebrow="OBSERVABILITY"
         title="Every run tells a story."
         description="Follow the evidence, inspect decisions, and understand every AI interaction."
-      >
-        <button className="button" onClick={exportRuns}>
-          <Icon name="download" size={16} />
-          Export runs
-        </button>
-      </Heading>
+      ></Heading>
       <div className="mini-stat-grid">
         {[
           ['Total runs', String(runs.length), 'activity'],
@@ -462,137 +315,7 @@ export function Runs({ id }: { id?: string }) {
           </div>
         ))}
       </div>
-      <Panel>
-        <div className="table-toolbar">
-          <div className="search-input">
-            <Icon name="search" size={17} />
-            <input
-              aria-label="Search runs"
-              placeholder="Search run, organisation, assessment…"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value)
-                setPage(0)
-              }}
-            />
-          </div>
-          <select
-            className="filter-select"
-            aria-label="Run use case"
-            value={useCase}
-            onChange={(e) => {
-              setUseCase(e.target.value)
-              setPage(0)
-            }}
-          >
-            <option value="all">All use cases</option>
-            {[...new Set(runs.map((r) => r.useCase))].map((c) => (
-              <option key={c} value={c}>
-                {c.toUpperCase()}
-              </option>
-            ))}
-          </select>
-          <select
-            className="filter-select"
-            aria-label="Run status"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value)
-              setPage(0)
-            }}
-          >
-            <option value="all">All statuses</option>
-            <option>Completed</option>
-            <option>Failed</option>
-            <option>Running</option>
-          </select>
-          <span className="result-count">{filtered.length} runs</span>
-        </div>
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Run / started</th>
-                <th>Organisation</th>
-                <th>Use case</th>
-                <th>Assessment</th>
-                <th>Status</th>
-                <th>Components</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.slice(page * 10, page * 10 + 10).map((r) => (
-                <tr key={r.id}>
-                  <td>
-                    <a className="text-link" href={`#/runs/${r.id}`}>
-                      {r.id}
-                    </a>
-                    <small className="cell-small">
-                      {r.date} · {r.time}
-                    </small>
-                  </td>
-                  <td>
-                    <strong className="table-strong">{r.organisation}</strong>
-                    <small className="cell-small">{r.user}</small>
-                  </td>
-                  <td>
-                    <span className="type-pill">{r.useCase.toUpperCase()}</span>
-                  </td>
-                  <td>{r.assessment}</td>
-                  <td>
-                    <Badge
-                      tone={
-                        r.status === 'Failed'
-                          ? 'danger'
-                          : r.status === 'Running'
-                            ? 'neutral'
-                            : undefined
-                      }
-                    >
-                      {r.status}
-                    </Badge>
-                  </td>
-                  <td>{r.components}</td>
-                  <td>
-                    <a className="row-arrow" aria-label={`Inspect ${r.id}`} href={`#/runs/${r.id}`}>
-                      <Icon name="arrow" size={17} />
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {!filtered.length && <Empty />}
-        <div className="table-footer">
-          <span>
-            {filtered.length ? page * 10 + 1 : 0}–{Math.min(page * 10 + 10, filtered.length)} of{' '}
-            {filtered.length} runs
-          </span>
-          <div className="pagination">
-            <button
-              className="icon-button"
-              aria-label="Previous page"
-              disabled={page === 0}
-              onClick={() => setPage(page - 1)}
-            >
-              <Icon name="back" size={16} />
-            </button>
-            <span>
-              Page {page + 1} of {Math.max(1, Math.ceil(filtered.length / 10))}
-            </span>
-            <button
-              className="icon-button"
-              aria-label="Next page"
-              disabled={(page + 1) * 10 >= filtered.length}
-              onClick={() => setPage(page + 1)}
-            >
-              <Icon name="arrow" size={16} />
-            </button>
-          </div>
-        </div>
-      </Panel>
+      <RunsTable rows={runs} />
     </>
   )
 }

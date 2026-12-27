@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { loginLocal } from './helpers'
+import { loginLocal, filterText, filterChoice } from './helpers'
 test.beforeEach(async ({ page }) => {
   await loginLocal(page)
 })
@@ -32,7 +32,7 @@ test('catalogue search, use-case filters, asset details and document navigation'
   page,
 }) => {
   await page.goto('/#/catalogue')
-  await page.getByRole('textbox', { name: 'Search assets' }).fill('criterion')
+  await filterText(page, 'Asset name', 'criterion')
   await expect(page.locator('tbody tr')).toHaveCount(1)
   await page.getByRole('link', { name: 'View uc1-criterion-evaluator', exact: true }).click()
   await page.getByRole('button', { name: 'Prompt', exact: true }).click()
@@ -40,15 +40,13 @@ test('catalogue search, use-case filters, asset details and document navigation'
   await page.getByRole('combobox', { name: 'Asset version' }).selectOption('v1')
   await expect(page.getByText('Historical version preview.', { exact: false })).toBeVisible()
   await page.goto('/#/agents')
-  await page.getByRole('combobox', { name: 'Filter by use case' }).selectOption('uc2')
+  await filterChoice(page, 'Use case', 'UC2')
   await expect(page.locator('tbody tr')).toHaveCount(1)
   await expect(page.locator('tbody')).toContainText('Accreditation')
   await page.goto('/#/knowledge/kb-fw')
   await page.getByRole('button', { name: 'Documents', exact: true }).click()
-  await page.getByRole('button', { name: /Praesidium Standards Handbook/ }).click()
-  await expect(
-    page.getByRole('heading', { name: 'Praesidium Standards Handbook v5.pdf' }),
-  ).toBeVisible()
+  await page.getByRole('button', { name: /Standards Handbook/ }).click()
+  await expect(page.getByRole('heading', { name: 'Standards Handbook v5.pdf' })).toBeVisible()
   await expect(page.locator('blockquote')).toHaveCount(3)
   await page.getByRole('button', { name: 'All documents' }).click()
   await expect(page.getByRole('heading', { name: 'Source documents' })).toBeVisible()
@@ -59,7 +57,7 @@ test('run filters, pagination, execution details, and export', async ({ page }) 
   await expect(page.locator('tbody tr')).toHaveCount(10)
   await page.getByRole('button', { name: 'Next page' }).click()
   await expect(page.getByText('Page 2 of 4')).toBeVisible()
-  await page.getByRole('textbox', { name: 'Search runs' }).fill('RUN-5120')
+  await filterText(page, 'Run / started', 'RUN-5120')
   await expect(page.locator('tbody tr')).toHaveCount(1)
   await page.getByRole('link', { name: 'RUN-5120', exact: true }).click()
   await page.getByRole('button', { name: 'Execution timeline', exact: true }).click()
@@ -72,7 +70,7 @@ test('run filters, pagination, execution details, and export', async ({ page }) 
   await page.getByRole('button', { name: 'Export audit' }).click()
   expect((await downloadPromise).suggestedFilename()).toBe('RUN-5120.json')
   await page.goto('/#/runs')
-  await page.getByRole('combobox', { name: 'Run status' }).selectOption('Failed')
+  await filterChoice(page, 'Status', 'Failed')
   await expect(page.getByRole('heading', { name: 'No results found' })).toBeVisible()
 })
 

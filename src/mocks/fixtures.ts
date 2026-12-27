@@ -18,7 +18,7 @@ export const assets: Asset[] = [
     version: 'v3',
     useCase: 'uc1',
     description:
-      'Evaluates an organisation’s self-assessment evidence against Praesidium standards, component by component.',
+      'Evaluates an organisation’s self-assessment evidence against standards, component by component.',
     location: 'Microsoft Foundry hosted agent',
     data: 'Framework and organisation evidence (masked)',
   },
@@ -45,7 +45,7 @@ export const assets: Asset[] = [
     version: i === 0 ? 'v3' : 'v2',
     useCase: i < 2 ? 'uc1' : 'uc2',
     description: [
-      'Reviews evidence against a single Praesidium component and returns a structured recommendation.',
+      'Reviews evidence against a single component and returns a structured recommendation.',
       'Checks that assessment conclusions are supported by evidence citations.',
       'Evaluates interview evidence against accreditation standards.',
       'Drafts assessment comments grounded in the available evidence.',
@@ -83,7 +83,7 @@ export const assets: Asset[] = [
     }),
   ),
   ...[
-    'Praesidium framework knowledge base',
+    'Framework knowledge base',
     'Component context, curated from past reviews',
     'Assessment evidence index',
   ].map((name, i): Asset => ({
@@ -151,7 +151,7 @@ export const runs = Array.from({ length: 38 }, (_, i) => ({
   components: [5, 12, 10, 16, 17, 7, 6, 23, 26][i % 9],
 }))
 export const documents = [
-  { name: 'Praesidium Standards Handbook v5.pdf', type: 'Standards', pages: 84 },
+  { name: 'Standards Handbook v5.pdf', type: 'Standards', pages: 84 },
   { name: 'Component Guidance Notes.pdf', type: 'Guidance', pages: 36 },
   { name: 'Golden Examples, Policies Standard 1.docx', type: 'Worked examples', pages: 18 },
 ]

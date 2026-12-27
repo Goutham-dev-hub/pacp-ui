@@ -4,18 +4,26 @@
 
 Run `npm install` and `npm run dev`. Without environment overrides, the Vite development server uses local login and mock data. No Microsoft account or backend is needed.
 
-| Setting  | Value                        |
-| -------- | ---------------------------- |
-| Email    | `developer@praesidium.local` |
-| Password | `local-dev`                  |
+| Setting  | Value                          |
+| -------- | ------------------------------ |
+| Email    | `developer@controlplane.local` |
+| Password | `local-dev`                    |
 
 These are public demonstration credentials, not a real user database. The browser stores only a session marker in sessionStorage. Reloading preserves the session in the current tab; signing out removes it and unmounts workspace data. No fake bearer token is generated.
 
-Local sign-in requires `import.meta.env.DEV`. Production builds reject local authentication even if `VITE_AUTH_MODE=local` is supplied or a development session marker exists. Use `npm run dev` for local login, not `npm run preview`.
+Local sign-in is available in development and explicit static-demo builds. Connected production builds reject local authentication even if `VITE_AUTH_MODE=local` is supplied or a development session marker exists. Set `VITE_DEMO_MODE=true` with local auth and mock data to enable the public demo account in a built static site.
 
 Copy `.env.example` to `.env.local` to override development defaults. Restart Vite after changing environment values.
 
-## Microsoft Entra
+## Static GitHub Pages demo
+
+`npm run build:demo` loads the committed `.env.demo` configuration and produces a deployable static site with local demo login and mock data. The GitHub Pages workflow runs this command with explicit demo settings; no Entra tenant, API, secrets, or backend service is needed. The standard credentials remain `developer@controlplane.local` / `local-dev`.
+
+Run `npm run preview` after `build:demo` to inspect it locally. `npm run test:demo` builds a separate test artifact and exercises login, reload, navigation, mock-data loading, and sign-out under `/ai-control-plane-ui/`, matching a GitHub Pages repository path.
+
+Demo mode is explicit: `VITE_DEMO_MODE=true`, `VITE_AUTH_MODE=local`, and `VITE_DATA_MODE=mock`. Combining demo mode with Entra/API settings is rejected. This is a public sample workspace; its local account does not authenticate against real services. To use Entra and the real API, build normally with `.env.production` and `VITE_DEMO_MODE=false`.
+
+## Microsoft Entra configuration
 
 1. Create or select a single-tenant SPA app registration in Microsoft Entra. Set the directory tenant ID and SPA application client ID in the environment.
 2. Register the exact redirect URI under the **Single-page application** platform: `http://localhost:5173/redirect.html` for localhost development and `https://your-app.example/redirect.html` for deployment. If using `127.0.0.1`, register that exact origin as well. Adjust the port if necessary.
@@ -41,7 +49,7 @@ The displayed user name and roles come from the selected Entra account. Roles in
 
 ## Redirect bridge and hosting
 
-This project uses the MSAL Browser v5 redirect bridge at `/redirect.html`, emitted as a separate Vite build entry. It runs only the bundled MSAL bridge script, independently of React and the hash router. Both the page and its scripts must be served from the application origin. The configured redirect URI must point to this page.
+This project uses the MSAL Browser v5 redirect bridge at `<app-base>/redirect.html`, emitted as a separate Vite build entry. It runs only the bundled MSAL bridge script, independently of React and the hash router. Both the page and its scripts must be served from the application origin. The configured redirect URI must point to this page; the default respects Vite's repository base path.
 
 Serve the bridge with `Cache-Control: no-store` and **without** `Cross-Origin-Opener-Policy` headers. The Vite development/preview middleware sets the cache header; configure the same behavior in the production host or reverse proxy. The ordinary app entry is `/index.html`. Preserve `/redirect.html` as a physical page rather than rewriting it to the SPA entry.
 

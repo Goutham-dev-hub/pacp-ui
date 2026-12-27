@@ -2,6 +2,12 @@ import type { ReactNode } from 'react'
 
 export function Icon({ name, size = 19 }: { name: string; size?: number }) {
   const paths: Record<string, ReactNode> = {
+    filter: <path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z" />,
+    sort: (
+      <>
+        <path d="M8 4v16 m-3-3 3 3 3-3 M16 20V4 m-3 3 3-3 3 3" />
+      </>
+    ),
     'chevron-right': <path d="m9 6 6 6-6 6" />,
     'chevron-left': <path d="m15 6-6 6 6 6" />,
     'panel-collapse': (

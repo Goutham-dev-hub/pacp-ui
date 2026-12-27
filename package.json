@@ -1,20 +1,26 @@
 {
-  "name": "pacp-ui",
+  "name": "ai-control-plane-ui",
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": "^26.15.1"
+  },
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
+    "build:demo": "npm run typecheck && vite build --mode demo",
     "preview": "vite preview",
     "test": "playwright test",
     "test:production": "npm run build && node scripts/check-production.mjs",
+    "test:demo": "npm run typecheck && node scripts/check-demo.mjs",
     "format": "prettier --write src tests scripts docs *.ts *.json *.html README.md",
     "format:check": "prettier --check src tests scripts docs *.ts *.json *.html README.md"
   },
   "dependencies": {
     "@azure/msal-browser": "^5.32.0",
+    "@tanstack/react-table": "^8.21.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zod": "^4.6.7"
@@ -22,7 +28,7 @@
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.0.0",
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",

@@ -18,7 +18,7 @@ const models = [
 const definition = (name: string, policy: boolean) =>
   policy
     ? `use_case: ${name}\nowner: Accreditation Services\nrisk_class: high\nmodels:\n  reasoning: gpt-5.6-terra\n  extraction: gpt-5.6-luna\n  embeddings: text-embedding-3-large\npii:\n  mask: [person, email, phone, address, dob]\nguardrails:\n  prompt_attack_check: enabled\n  content_check: enabled\n  output_check: enabled`
-    : `You review an organisation’s evidence against one Praesidium component.\n\nComponent: {component_id} {component_text}\nStandard: {standard_title}\nEvidence: {evidence}\n\nAssess each component on its own evidence.\nSupport every recommendation with a source citation.\nReturn a structured recommendation, confidence, and rationale.\nIf evidence is insufficient, state what additional documentation is needed.`
+    : `You review an organisation’s evidence against one component.\n\nComponent: {component_id} {component_text}\nStandard: {standard_title}\nEvidence: {evidence}\n\nAssess each component on its own evidence.\nSupport every recommendation with a source citation.\nReturn a structured recommendation, confidence, and rationale.\nIf evidence is insufficient, state what additional documentation is needed.`
 const activity = [41, 38, 52, 47, 12, 9, 55, 61, 58, 64, 49, 14, 11, 66].map((runs, i) => ({
   label: i < 8 ? `Nov ${i + 23}` : `Dec ${i - 7}`,
   runs,
@@ -45,7 +45,7 @@ const period = (days: 7 | 14) => ({
   ],
 })
 export const mockWorkspace: Workspace = workspaceSchema.parse({
-  workspaceName: 'Praesidium workspace',
+  workspaceName: 'AI workspace',
   environment: 'Local development',
   systemStatus: 'All systems operational',
   assets: assets.map((a) => ({

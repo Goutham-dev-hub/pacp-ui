@@ -8,7 +8,8 @@ import type { AppConfig } from '../config-schema'
 let initialization: Promise<PublicClientApplication> | undefined
 export function initializeEntra(config: AppConfig) {
   initialization ??= (async () => {
-    const redirectUri = config.redirectUri || `${window.location.origin}/redirect.html`
+    const appBase = new URL(import.meta.env.BASE_URL, window.location.origin).href
+    const redirectUri = config.redirectUri || new URL('redirect.html', appBase).href
     if (
       new URL(redirectUri).origin !== window.location.origin ||
       new URL(redirectUri).hash ||
@@ -20,7 +21,7 @@ export function initializeEntra(config: AppConfig) {
         clientId: config.clientId,
         authority: `https://login.microsoftonline.com/${config.tenantId}`,
         redirectUri,
-        postLogoutRedirectUri: window.location.origin,
+        postLogoutRedirectUri: appBase,
       },
       cache: { cacheLocation: 'sessionStorage' },
     })

@@ -16,7 +16,12 @@ test('sidebar rail and catalogue menu toggle independently and survive reload', 
   await expect(catalogue).toBeVisible()
   await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click()
   await expect(sidebar).toHaveCSS('width', '76px')
-  await expect(page.locator('.sidebar-edge-toggle')).toHaveAttribute('aria-label', 'Expand sidebar')
+  await expect(page.locator('.sidebar .sidebar-view-toggle')).toHaveAttribute(
+    'aria-label',
+    'Expand sidebar',
+  )
+  await expect(page.locator('.sidebar-edge-toggle')).toHaveCount(0)
+  await expect(page.locator('.topbar .sidebar-view-toggle')).toHaveCount(0)
   await expect(page.locator('.main-shell')).toHaveCSS('margin-left', '76px')
   await page.getByRole('navigation').getByRole('link', { name: 'Agents', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Agents', exact: true })).toBeVisible()
@@ -40,25 +45,78 @@ test('account and preview flag are in the header and detail spacing uses the vie
 }) => {
   await expect(page.locator('.topbar .account-name')).toHaveText('Local Developer')
   await expect(page.locator('.topbar .preview-flag')).toHaveText('Preview')
+  await expect(page.locator('.topbar h1')).toHaveText('Your AI, at a glance.')
+  await expect(page.locator('.content h1')).toHaveCount(0)
   await expect(page.locator('.sidebar .workspace')).toHaveCount(0)
   await expect(page.locator('.sidebar .health')).toHaveCount(0)
   await expect(page.locator('.sidebar .profile')).toHaveCount(0)
   await page.getByRole('button', { name: 'Account: Local Developer' }).click()
   await expect(page.getByRole('region', { name: 'Account details' })).toContainText(
-    'developer@praesidium.local',
+    'developer@controlplane.local',
   )
   await page.keyboard.press('Escape')
   await expect(page.getByRole('region', { name: 'Account details' })).toHaveCount(0)
   await page.goto('/#/agents/ag-uc2')
+  await expect(page.locator('.topbar h1')).toHaveText('Accreditation Assessment Assistance Agent')
   await expect(page.getByRole('heading', { name: 'About this asset' })).toBeVisible()
   const cards = await page.locator('.detail-grid').boundingBox()
   expect(cards?.y).toBeLessThan(300)
   await page.screenshot({ path: 'artifacts/agent-detail-efficient.png', fullPage: true })
   await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click()
   await expect(page.locator('#workspace-sidebar')).toHaveCSS('width', '76px')
-  const edge = await page.locator('.sidebar-edge-toggle').boundingBox()
-  expect(Math.abs((edge?.x || 0) + (edge?.width || 0) / 2 - 76)).toBeLessThan(1)
+  const toggle = await page.locator('.sidebar-view-toggle').boundingBox()
+  const sidebar = await page.locator('#workspace-sidebar').boundingBox()
+  expect(toggle?.x).toBeGreaterThanOrEqual(sidebar?.x || 0)
+  expect((toggle?.x || 0) + (toggle?.width || 0)).toBeLessThanOrEqual(
+    (sidebar?.x || 0) + (sidebar?.width || 0),
+  )
   await page.screenshot({ path: 'artifacts/agent-detail-rail.png', fullPage: true })
+})
+
+test('page title and section label move into the fixed header without duplicate headings', async ({
+  page,
+}) => {
+  await page.goto('/#/knowledge')
+  await expect(page.locator('.topbar h1')).toHaveText('Knowledge')
+  await expect(page.locator('.topbar .eyebrow')).toHaveText('ASSET MANAGEMENT')
+  await expect(page.locator('.content h1')).toHaveCount(0)
+  await expect(page.locator('.content .eyebrow')).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+  await expect(page.locator('.content .page-heading')).toContainText(
+    'knowledge that power your AI workflows',
+  )
+  await page.screenshot({ path: 'artifacts/knowledge-header-title.png' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('.main-shell')).toHaveCSS('margin-left', '0px')
+  await expect(page.locator('.topbar h1')).toBeVisible()
+  await expect(page.locator('.account-name')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+  await page.screenshot({ path: 'artifacts/knowledge-header-title-mobile.png' })
+})
+
+test('geometric background continues across the seam below the content layer', async ({ page }) => {
+  await page.goto('/#/agents')
+  const sidebarGeometry = page.locator('.sidebar-decoration .geometric-accent')
+  const contentGeometry = page.locator('.content-background .geometric-accent')
+  await expect(contentGeometry).toBeVisible()
+  const sidebarBounds = await sidebarGeometry.boundingBox()
+  const contentBounds = await contentGeometry.boundingBox()
+  expect(Math.abs((sidebarBounds?.x || 0) - (contentBounds?.x || 0))).toBeLessThan(1)
+  expect(Math.abs((sidebarBounds?.y || 0) - (contentBounds?.y || 0))).toBeLessThan(1)
+  await expect(page.locator('.content-background')).toHaveCSS('pointer-events', 'none')
+  await expect(page.locator('.content-scroll')).toHaveCSS('z-index', '1')
+  await page.screenshot({ path: 'artifacts/flowing-background-expanded.png' })
+  await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click()
+  await expect(page.locator('#workspace-sidebar')).toHaveCSS('width', '76px')
+  await expect
+    .poll(async () =>
+      Math.abs(
+        ((await sidebarGeometry.boundingBox())?.x || 0) -
+          ((await contentGeometry.boundingBox())?.x || 0),
+      ),
+    )
+    .toBeLessThan(1)
+  await page.screenshot({ path: 'artifacts/flowing-background-collapsed.png' })
 })
 
 test('mobile header keeps the user visible and provides expandable workspace search', async ({

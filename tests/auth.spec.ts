@@ -12,7 +12,7 @@ test('local login protects deep links, rejects invalid credentials, restores ses
   await page.goto('/#/runs/RUN-5120')
   await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'RUN-5120', exact: true })).not.toBeVisible()
-  await page.getByLabel('Email address').fill('developer@praesidium.local')
+  await page.getByLabel('Email address').fill('developer@controlplane.local')
   await page.getByLabel('Password', { exact: true }).fill('wrong')
   await page.getByRole('button', { name: 'Sign in locally' }).click()
   await expect(page.getByRole('alert')).toContainText('development credentials')

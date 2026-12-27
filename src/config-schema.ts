@@ -1,4 +1,6 @@
 export interface AppConfig {
+  demoMode: boolean
+  localLoginAllowed: boolean
   authMode: 'local' | 'entra'
   dataMode: 'mock' | 'api'
   apiBaseUrl: string
@@ -8,15 +10,21 @@ export interface AppConfig {
   scopes: string[]
 }
 export function resolveConfig(env: Record<string, unknown>, development: boolean): AppConfig {
-  const authMode = String(env.VITE_AUTH_MODE || (development ? 'local' : 'entra'))
-  const dataMode = String(env.VITE_DATA_MODE || (development ? 'mock' : 'api'))
+  const demoValue = String(env.VITE_DEMO_MODE || 'false')
+  if (demoValue !== 'true' && demoValue !== 'false')
+    throw new Error('VITE_DEMO_MODE must be true or false.')
+  const demoMode = demoValue === 'true'
+  const authMode = String(env.VITE_AUTH_MODE || (development || demoMode ? 'local' : 'entra'))
+  const dataMode = String(env.VITE_DATA_MODE || (development || demoMode ? 'mock' : 'api'))
   if (authMode !== 'local' && authMode !== 'entra')
     throw new Error('VITE_AUTH_MODE must be local or entra.')
   if (dataMode !== 'mock' && dataMode !== 'api')
     throw new Error('VITE_DATA_MODE must be mock or api.')
-  if (authMode === 'local' && !development)
+  if (demoMode && (authMode !== 'local' || dataMode !== 'mock'))
+    throw new Error('Demo mode requires local login and mock data.')
+  if (authMode === 'local' && !development && !demoMode)
     throw new Error(
-      'Local login is available only in the Vite development server. Configure Microsoft Entra for production builds.',
+      'Local login in deployed builds requires VITE_DEMO_MODE=true with mock data. Use Microsoft Entra for connected deployments.',
     )
   if (dataMode === 'api' && authMode !== 'entra')
     throw new Error(
@@ -53,6 +61,8 @@ export function resolveConfig(env: Record<string, unknown>, development: boolean
       'VITE_API_BASE_URL must be a root-relative path or HTTPS URL without credentials, query, or fragment. Development also supports HTTP on localhost.',
     )
   return {
+    demoMode,
+    localLoginAllowed: authMode === 'local' && dataMode === 'mock' && (development || demoMode),
     authMode,
     dataMode,
     apiBaseUrl,

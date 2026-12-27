@@ -125,9 +125,9 @@ test('missing credentials and cancelled requests never reach the API', async () 
   expect(calls).toBe(0)
 })
 
-test('production disables local login and API mode requires explicit Entra configuration', () => {
+test('connected builds reject local login and API mode requires explicit Entra configuration', () => {
   expect(() => resolveConfig({ VITE_AUTH_MODE: 'local' }, false)).toThrow(
-    'only in the Vite development server',
+    'requires VITE_DEMO_MODE=true',
   )
   expect(() => resolveConfig({ VITE_DATA_MODE: 'api' }, true)).toThrow('requires Microsoft Entra')
   expect(() => resolveConfig({}, false)).toThrow('GUIDs')
@@ -143,6 +143,7 @@ test('production disables local login and API mode requires explicit Entra confi
     ).scopes,
   ).toEqual(['api://workspace/read', 'api://workspace/write'])
   expect(resolveConfig({ ...env, VITE_DATA_MODE: 'mock' }, false).dataMode).toBe('mock')
+  expect(resolveConfig({ VITE_DEMO_MODE: 'true' }, false).localLoginAllowed).toBe(true)
   for (const base of [
     '//evil.example/api',
     'api.example/path',
@@ -151,4 +152,21 @@ test('production disables local login and API mode requires explicit Entra confi
     'https://api.example/api?key=x',
   ])
     expect(() => resolveConfig({ ...env, VITE_API_BASE_URL: base }, false)).toThrow()
+})
+
+test('explicit static demo mode enables local login only with mock data', () => {
+  const demo = resolveConfig({ VITE_DEMO_MODE: 'true' }, false)
+  expect(demo.demoMode).toBe(true)
+  expect(demo.localLoginAllowed).toBe(true)
+  expect(demo.authMode).toBe('local')
+  expect(demo.dataMode).toBe('mock')
+  expect(resolveConfig(env, false).localLoginAllowed).toBe(false)
+  expect(resolveConfig({}, true).localLoginAllowed).toBe(true)
+  expect(() => resolveConfig({ ...env, VITE_DEMO_MODE: 'true' }, false)).toThrow(
+    'requires local login and mock data',
+  )
+  expect(() => resolveConfig({ VITE_DEMO_MODE: 'true', VITE_DATA_MODE: 'api' }, false)).toThrow(
+    'requires local login and mock data',
+  )
+  expect(() => resolveConfig({ VITE_DEMO_MODE: 'yes' }, false)).toThrow('must be true or false')
 })
